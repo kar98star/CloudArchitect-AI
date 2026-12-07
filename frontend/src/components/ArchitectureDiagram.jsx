@@ -1,14 +1,28 @@
 function ArchitectureDiagram({ services }) {
   return (
-    <div className="diagram-container">
+    <div
+      style={{
+        display: "flex",
+        flexWrap: "wrap",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: "12px",
+      }}
+    >
       {services.map((service, index) => (
-        <div key={index}>
-          <div className="diagram-box">
+        <div
+          key={index}
+          style={{ display: "flex", alignItems: "center", gap: "12px" }}
+        >
+          <div
+            className="diagram-box"
+            style={{ textAlign: "center", minWidth: "140px" }}
+          >
             {service}
           </div>
 
           {index !== services.length - 1 && (
-            <div className="arrow">↓</div>
+            <div className="arrow">{"\u2192"}</div>
           )}
         </div>
       ))}
