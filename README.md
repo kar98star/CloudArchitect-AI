@@ -8,7 +8,7 @@ The platform simplifies cloud infrastructure planning for developers, students, 
 
 ## 🌐 Live Demo
 
-**Website:** https://cloudarchitect.clouddel.in
+**Website:** https://clouddel.in
 
 ## 🚀 Features
 
