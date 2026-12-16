@@ -69,4 +69,8 @@ const model = genAI.getGenerativeModel({
   },
 });
 
-module.exports = { model };
+const chatModel = genAI.getGenerativeModel({
+  model: "gemini-3.5-flash-lite",
+});
+
+module.exports = { model, chatModel };

@@ -1,6 +1,7 @@
 import jsPDF from "jspdf";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import ArchitectureDiagram from "./components/ArchitectureDiagram";
+import ChatAssistant from "./components/ChatAssistant";
 import { analyzeRequirement } from "./services/api";
 import "./app.css";
 
@@ -8,18 +9,15 @@ function App() {
 const [requirement, setRequirement] = useState("");
 const [result, setResult] = useState(null);
 const [loading, setLoading] = useState(false);
-const [history, setHistory] = useState([]);
-
-useEffect(() => {
-  const savedHistory =
-    JSON.parse(
-      localStorage.getItem(
-        "architectureHistory"
-      )
+const [history, setHistory] = useState(() => {
+  try {
+    return JSON.parse(
+      localStorage.getItem("architectureHistory")
     ) || [];
-
-  setHistory(savedHistory);
-}, []);
+  } catch {
+    return [];
+  }
+});
 
 const handleAnalyze = async () => {
 if (!requirement.trim()) {
@@ -156,33 +154,50 @@ const downloadTerraform = () => {
 };
 
 return (
-    <div className="container">
-      <div className="hero-section">
-        <h1>☁️ CloudArchitect AI</h1>
+    <div className="app-shell">
+      <header className="topbar">
+        <div className="brand">
+          <span className="brand-mark">CA</span>
+          <span>CloudArchitect <b>AI</b></span>
+        </div>
+        <div className="status-pill"><span /> AI assistant ready</div>
+      </header>
 
-        <p className="subtitle">
-          Design AWS Architectures with Artificial Intelligence
-        </p>
+      <main className="container">
+        <section className="hero-section">
+          <div className="eyebrow">AWS ARCHITECTURE COPILOT</div>
+          <h1>Build smarter cloud systems</h1>
+          <p className="subtitle">
+            Turn a project idea into a complete AWS architecture, cost estimate,
+            security guidance, and deployment plan.
+          </p>
 
-    <div className="input-section">
-      <textarea
-        placeholder="Example: Build a food delivery application for 50,000 users with real-time order tracking..."
-        value={requirement}
-        onChange={(e) =>
-          setRequirement(e.target.value)
-        }
-      />
-
-      <button
-        onClick={handleAnalyze}
-        disabled={loading}
-      >
-        {loading
-          ? "Generating Architecture..."
-          : "🚀 Generate Architecture"}
-      </button>
-    </div>
-  </div>
+          <div className="input-section">
+            <div className="prompt-label">
+              <span>Describe your project</span>
+              <span>{requirement.length} characters</span>
+            </div>
+            <textarea
+              placeholder="Example: Build a food delivery application for 50,000 users with real-time order tracking..."
+              value={requirement}
+              onChange={(e) => setRequirement(e.target.value)}
+            />
+            <div className="prompt-footer">
+              <span className="prompt-tip">Tip: include users, scale, and key integrations</span>
+              <button
+                className="primary-button"
+                onClick={handleAnalyze}
+                disabled={loading}
+              >
+                {loading ? (
+                  <><span className="spinner" /> Generating...</>
+                ) : (
+                  <>Generate architecture <span aria-hidden="true">→</span></>
+                )}
+              </button>
+            </div>
+          </div>
+        </section>
 
   {result && (
     <>
@@ -307,20 +322,12 @@ return (
         </ul>
       </div>
 
-      <div
-        style={{
-          textAlign: "center",
-          marginBottom: "20px",
-        }}
-      >
+      <div className="export-actions">
         <button onClick={downloadPDF}>
           📄 Export Report
         </button>
         <button
           onClick={downloadTerraform}
-          style={{
-            marginLeft: "10px",
-          }}
         >
           📥 Download Terraform
         </button>
@@ -332,17 +339,7 @@ return (
           🏗 Terraform Infrastructure Code
         </h2>
 
-        <pre
-          style={{
-            overflowX: "auto",
-            background: "#0f172a",
-            padding: "20px",
-            borderRadius: "10px",
-            color: "#22c55e",
-            marginTop: "15px",
-            whiteSpace: "pre-wrap",
-          }}
-        >
+        <pre className="terraform-code">
           {result.terraform ||
             "No Terraform generated"}
         </pre>
@@ -387,6 +384,8 @@ return (
       </div>
     </>
   )}
+      </main>
+  <ChatAssistant architecture={result} />
     </div>
   );
 }
